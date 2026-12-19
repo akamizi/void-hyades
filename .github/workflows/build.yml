@@ -1,0 +1,65 @@
+name: Build repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # Bumps the template to the newest hyades tag and commits it once the
+      # packages have built: a release that fails to build is retried (and
+      # fails visibly) on the next manual run until the template is fixed.
+      - name: Bump template to latest release
+        id: bump
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ci/check-update.sh >> "$GITHUB_OUTPUT"
+
+      - name: Build packages and repository
+        env:
+          XBPS_PRIVKEY: ${{ secrets.XBPS_PRIVKEY }}
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD:/work" -e XBPS_PRIVKEY \
+            ghcr.io/void-linux/void-glibc-full:latest \
+            sh /work/ci/entry.sh
+
+      - name: Commit update
+        if: steps.bump.outputs.updated != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "hyades: update to ${{ steps.bump.outputs.updated }}" -- srcpkgs/hyades/template
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  # Separate job: deploy-pages does not always see an artifact uploaded
+  # earlier in the same job.
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

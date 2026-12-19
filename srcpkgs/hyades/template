@@ -1,0 +1,45 @@
+# Template file for 'hyades'
+pkgname=hyades
+version=1.0.0rc27
+revision=1
+archs="x86_64*"
+hostmakedepends="gcc-ada gprbuild"
+makedepends="qt6-base-devel libetpan-devel gpgme-devel libcurl-devel
+ gnutls-devel libxml2-devel hunspell-devel jansson-devel"
+depends="gnupg bogofilter ca-certificates"
+short_desc="Mail client in the manner of Eudora Pro, written in Ada and Qt"
+maintainer="Maurizio Cavalletti <maurizio@akabit.it>"
+license="EUPL-1.2"
+homepage="https://github.com/akamizi/hyades"
+# Hyades tags are v1.0.0-beta11, v1.0.0-rc26.2; xbps-src forbids "-" and "_"
+# in versions, so 1.0.0beta11, 1.0.0rc26.2: the tag gets its "-" back.
+_tag=${version/alpha/-alpha}
+_tag=${_tag/beta/-beta}
+_tag=${_tag/rc/-rc}
+distfiles="${homepage}/archive/refs/tags/v${_tag}.tar.gz>hyades-${version}.tar.gz"
+checksum=31e3b0a113338688c2f26638c701687ff3cedbfb8ed11c7e82897cc0408573e3
+wrksrc="hyades-${_tag}"
+nocross=yes
+
+do_build() {
+	gprbuild -P hyades.gpr -j${XBPS_MAKEJOBS} -p \
+		-XQT_INCLUDE=/usr/include/qt6 -XHY_VERSION="${_tag}"
+}
+
+do_install() {
+	# The program looks for its icons in ../icons from its own directory.
+	vinstall bin/hyades 755 usr/lib/hyades/bin
+	for f in icons/*.bmp icons/Gear.png icons/hyades.png; do
+		[ -f "$f" ] || continue
+		vinstall "$f" 644 usr/lib/hyades/icons
+	done
+	vmkdir usr/bin
+	ln -s ../lib/hyades/bin/hyades "${DESTDIR}/usr/bin/hyades"
+	vinstall icons/hyades.png 644 usr/share/icons/hicolor/512x512/apps
+	vinstall "${FILESDIR}/hyades.desktop" 644 usr/share/applications
+
+	vlicense LICENSE.md
+	vlicense icons/LICENSE LICENSE.icons
+	vlicense third_party/litehtml/LICENSE LICENSE.litehtml
+	vlicense third_party/litehtml/src/gumbo/LICENSE LICENSE.gumbo
+}

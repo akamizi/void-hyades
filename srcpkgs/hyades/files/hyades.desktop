@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hyades
+Comment=Mail client
+Exec=hyades
+Icon=hyades
+Categories=Network;Email;
