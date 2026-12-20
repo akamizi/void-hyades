@@ -1,6 +1,6 @@
 # Template file for 'hyades'
 pkgname=hyades
-version=1.0.0rc28
+version=1.0.0rc29
 revision=1
 archs="x86_64*"
 hostmakedepends="gcc-ada gprbuild"
@@ -17,7 +17,7 @@ _tag=${version/alpha/-alpha}
 _tag=${_tag/beta/-beta}
 _tag=${_tag/rc/-rc}
 distfiles="${homepage}/archive/refs/tags/v${_tag}.tar.gz>hyades-${version}.tar.gz"
-checksum=ec95deb81058823a1ae843f8ef3f9234804112791a0ae2af5596041cf40b9084
+checksum=670133a515b4b8bd9c933b50245bc6f121703513d663c47d1f98ba227f381d9e
 wrksrc="hyades-${_tag}"
 nocross=yes
 
