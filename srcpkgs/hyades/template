@@ -1,7 +1,7 @@
 # Template file for 'hyades'
 pkgname=hyades
 version=1.0.0rc30
-revision=1
+revision=2
 archs="x86_64*"
 hostmakedepends="gcc-ada gprbuild"
 makedepends="qt6-base-devel libetpan-devel gpgme-devel libcurl-devel
@@ -29,7 +29,7 @@ do_build() {
 do_install() {
 	# The program looks for its icons in ../icons from its own directory.
 	vinstall bin/hyades 755 usr/lib/hyades/bin
-	for f in icons/*.bmp icons/Gear.png icons/hyades.png; do
+	for f in icons/*.bmp icons/*.ico icons/Gear.png icons/hyades.png; do
 		[ -f "$f" ] || continue
 		vinstall "$f" 644 usr/lib/hyades/icons
 	done
