@@ -6,7 +6,7 @@ archs="x86_64*"
 hostmakedepends="gcc-ada gprbuild"
 makedepends="qt6-base-devel libetpan-devel gpgme-devel libcurl-devel
  gnutls-devel libxml2-devel hunspell-devel jansson-devel"
-depends="gnupg bogofilter ca-certificates"
+depends="gnupg ca-certificates"
 short_desc="Mail client in the manner of Eudora Pro, written in Ada and Qt"
 maintainer="Maurizio Cavalletti <maurizio@akabit.it>"
 license="EUPL-1.2"
